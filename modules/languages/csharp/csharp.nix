@@ -69,7 +69,6 @@
           extensions.roslyn-nvim = {
             enable = true;
             setupOpts.filewatching = "roslyn";
-            setupOpts.extensions.razor.enabled = false;
           };
         };
 
