@@ -72,7 +72,10 @@
           };
         };
 
-        lsp.servers.settings."csharp|formatting".dotnet_organize_imports_on_format = true;
+        lsp.servers.roslyn = {
+          capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = false;
+          settings."csharp|formatting".dotnet_organize_imports_on_format = true;
+        };
 
         debugger.nvim-dap = {
           adapters.coreclr = {
