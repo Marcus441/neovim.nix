@@ -77,6 +77,19 @@
           settings."csharp|formatting".dotnet_organize_imports_on_format = true;
         };
 
+        # HACK: matches roslyn.nvim's internal "__virtual.html" buffer suffix so html only attaches to razor buffers
+        # TODO: implement a way to only attach roslyn to html files in razor project
+        lsp.servers.html = {
+          enable = true;
+          root_dir = lib.mkLuaInline ''
+            function(bufnr, on_dir)
+              if vim.api.nvim_buf_get_name(bufnr):match("__virtual%.html$") then
+                on_dir(vim.fn.getcwd())
+              end
+            end
+          '';
+        };
+
         debugger.nvim-dap = {
           adapters.coreclr = {
             type = "executable";
@@ -100,6 +113,7 @@
         extraPackages = [
           pkgs.netcoredbg
           pkgs.dotnet-sdk_10
+          pkgs.vscode-langservers-extracted
         ];
       };
     };
