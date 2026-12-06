@@ -72,16 +72,7 @@
           };
         };
 
-        luaConfigRC.roslyn-settings = ''
-          vim.lsp.config("roslyn", {
-            cmd = { "Microsoft.CodeAnalysis.LanguageServer", "--stdio" },
-            settings = {
-              ["csharp|formatting"] = {
-                dotnet_organize_imports_on_format = true,
-              },
-            },
-          })
-        '';
+        lsp.servers.settings."csharp|formatting".dotnet_organize_imports_on_format = true;
 
         debugger.nvim-dap = {
           adapters.coreclr = {
