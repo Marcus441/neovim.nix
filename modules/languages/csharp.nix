@@ -3,40 +3,36 @@
     vim = {
       languages.csharp.enable = true;
 
+      # Roslyn (roslyn-ls, the dotnet format engine) formats from .editorconfig by
+      # default. csharpier only runs in repos that opt in to it with a config file
+      # or a dotnet tool manifest; everywhere else conform falls back to the LSP.
       formatter.conform-nvim.setupOpts.formatters_by_ft.cs = [ "csharpier" ];
-
-      formatter.conform-nvim.setupOpts.formatters.csharpier = {
-        "inherit" = false;
-        format = lib.mkLuaInline ''
-          function(self, ctx, lines, callback)
-            return require("csharpier-daemon").format(self, ctx, lines, callback)
-          end
-        '';
-        condition = lib.mkLuaInline ''
-          function()
-            return require("csharpier-daemon").available()
-          end
-        '';
-      };
-
-      luaConfigRC.csharpier-daemon = builtins.readFile ./csharpier.lua;
-
-      augroups = [
-        { name = "CsharpierDaemon"; }
-        { name = "CSharpIndent"; }
-      ];
-      autocmds = [
-        {
-          event = [ "FileType" ];
-          pattern = [ "cs" ];
-          desc = "Start the csharpier server before the first save needs it";
-          group = "CsharpierDaemon";
-          callback = lib.mkLuaInline ''
-            function()
-              require("csharpier-daemon").start()
+      formatter.conform-nvim.setupOpts.formatters.csharpier.condition = lib.mkLuaInline ''
+        function(_, ctx)
+          local configs = { ".csharpierrc", ".csharpierrc.json", ".csharpierrc.yaml", ".csharpierrc.yml" }
+          for dir in vim.fs.parents(ctx.filename) do
+            for _, name in ipairs(configs) do
+              if vim.uv.fs_stat(dir .. "/" .. name) then
+                return true
+              end
             end
-          '';
-        }
+            for _, manifest in ipairs({ "/.config/dotnet-tools.json", "/dotnet-tools.json" }) do
+              local f = io.open(dir .. manifest)
+              if f then
+                local pinned = f:read("*a"):lower():find("csharpier", 1, true)
+                f:close()
+                if pinned then
+                  return true
+                end
+              end
+            end
+          end
+          return false
+        end
+      '';
+
+      augroups = [ { name = "CSharpIndent"; } ];
+      autocmds = [
         {
           event = [ "FileType" ];
           pattern = [ "cs" ];

@@ -47,7 +47,7 @@ modules/
   snacks/               picker, notifier, indent guides, images
   lsp/                  lspconfig, completion, formatting, linting, debugger, trouble
   git/                  gitsigns, fugitive, gitbrowse
-  languages/            one file per language; csharp/ and sql/ carry their Lua
+  languages/            one file per language; sql/ carries its Lua
 ```
 
 A file adds to whichever aspects it needs. Each language puts treesitter and its
