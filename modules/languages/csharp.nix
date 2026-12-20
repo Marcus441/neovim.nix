@@ -108,7 +108,7 @@
 
         extraPackages = [
           pkgs.netcoredbg
-          pkgs.dotnet-sdk_10
+          pkgs.dotnet-sdk
           pkgs.vscode-langservers-extracted
         ];
       };
