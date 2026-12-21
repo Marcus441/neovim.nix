@@ -4,7 +4,7 @@
       {
         event = [ "TextYankPost" ];
         desc = "Highlight yanked text";
-        command = "lua vim.hl.on_yank()";
+        command = "lua vim.hl.hl_op()";
       }
     ];
   };
